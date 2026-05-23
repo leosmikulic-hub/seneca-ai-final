@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seneca AI – digitálny finančný sprievodca</title>
+  <meta name="description" content="Seneca AI – digitálny finančný sprievodca pre finančnú analýzu, plánovanie a správu zmlúv." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="seneca-cursor" id="senecaCursor" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-left">
+        <div class="brand-badge">Pleroma a. s.</div>
+        <span class="brand-subtle">AI finančný sprievodca</span>
+      </div>
+
+      <div class="brand-center" aria-label="Seneca AI logo">
+        <div class="seneca-mark">
+          <svg viewBox="0 0 80 80" role="img" aria-label="Seneca AI symbol">
+            <defs>
+              <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#8A6A3F"/>
+                <stop offset="1" stop-color="#2F5D50"/>
+              </linearGradient>
+            </defs>
+            <circle cx="40" cy="40" r="37" fill="#F5EADC" stroke="url(#g)" stroke-width="2"/>
+            <path d="M51 18c-8-4-22 0-27 11-4 9-2 22 6 29 4 4 10 5 16 3 7-2 11-7 13-14 2-8-1-18-8-22" fill="none" stroke="#273247" stroke-width="3" stroke-linecap="round"/>
+            <path d="M30 34c5-3 13-3 18 0M30 44c7 4 13 4 20 0M42 29c-2 7-1 15 3 22" fill="none" stroke="#273247" stroke-width="2" stroke-linecap="round"/>
+            <path d="M22 26c6-12 21-17 34-10" fill="none" stroke="#8A6A3F" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <strong>Seneca AI</strong>
+          <span>finančný kompas</span>
+        </div>
+      </div>
+
+      <nav class="brand-right" aria-label="Rýchle akcie">
+        <button class="ghost small" id="saveProgressBtn" type="button">Uložiť priebeh</button>
+        <button class="ghost small" id="logoutBtn" type="button" hidden>Odhlásiť</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero glass-card">
+        <div class="hero-copy">
+          <div class="eyebrow">Digitálna finančná prehliadka</div>
+          <h1>Spoznajte svoj finančný kompas za pár minút.</h1>
+          <p>
+            Seneca AI najprv objektívne vyhodnotí, čo vaša domácnosť potrebuje.
+            Až potom ukáže, ktoré zmluvy, produkty alebo kroky môžu dávať zmysel.
+          </p>
+          <div class="hero-actions">
+            <button class="primary" data-scroll-to="workspace" type="button">Začať analýzu</button>
+            <button class="secondary" id="loadDemoBtn" type="button">Vyplniť ukážkové dáta</button>
+          </div>
+        </div>
+        <div class="hero-orbit" id="senecaHead" aria-hidden="true">
+          <div class="orb orb-1"></div>
+          <div class="orb orb-2"></div>
+          <div class="head-card">
+            <div class="head-face">Σ</div>
+            <div class="head-caption">Múdrosť v číslach.<br/>Pokoj v rozhodnutiach.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="quote-strip glass-card">
+        <div class="quote-icon">“</div>
+        <div>
+          <p id="storyLine">Bohatstvo nie je cieľ. Je to nástroj, ktorý má chrániť pokoj človeka a rodiny.</p>
+          <span>Seneca AI spája filozofiu rozumného života s moderným finančným plánovaním.</span>
+        </div>
+      </section>
+
+      <section class="workspace" id="workspace">
+        <aside class="progress-card glass-card" aria-label="Postup analýzy">
+          <div class="progress-head">
+            <span>Postup</span>
+            <strong id="progressPercent">0 %</strong>
+          </div>
+          <div class="progress-track"><div id="progressBar"></div></div>
+          <ol class="step-list" id="stepList"></ol>
+          <div class="assistant-note">
+            <strong>Seneca hovorí</strong>
+            <p id="assistantNote">Začnime základnými informáciami. Po nich si môžete vybrať manuálne vyplnenie alebo hlasový rozhovor.</p>
+          </div>
+        </aside>
+
+        <section class="main-card glass-card">
+          <form id="senecaForm" autocomplete="on">
+            <div class="form-step active" data-step="0">
+              <div class="step-heading">
+                <span class="step-kicker">Krok 1</span>
+                <h2>Základné informácie o Vás</h2>
+                <p>Vytvorte si účet alebo sa prihláste, aby ste sa k analýze mohli vrátiť a neskôr aktualizovať svoju situáciu.</p>
+              </div>
+
+              <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab active" data-auth="register">Som tu prvýkrát</button>
+                <button type="button" class="auth-tab" data-auth="login">Už mám účet</button>
+              </div>
+
+              <div id="authMessage" class="inline-message" hidden></div>
+
+              <div class="auth-panel" id="registerPanel">
+                <div class="grid two">
+                  <label>Meno<input name="firstName" data-store="firstName" type="text" required /></label>
+                  <label>Priezvisko<input name="lastName" data-store="lastName" type="text" required /></label>
+                  <label>E-mail<input name="email" data-store="email" type="email" required /></label>
+                  <label>Telefón<input name="phone" data-store="phone" type="tel" required /></label>
+                  <label>Mesto / obec<input name="city" data-store="city" type="text" required /></label>
+                  <label>Vek<input name="age" data-store="age" type="number" min="15" max="100" /></label>
+                  <label>Vytvorte heslo<input name="password" type="password" minlength="8" autocomplete="new-password" /></label>
+                  <label>Potvrďte heslo<input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" /></label>
+                </div>
+                <label class="checkline"><input type="checkbox" name="gdprConsent" data-store="gdprConsent" /> Súhlasím so spracovaním osobných, finančných a nahraných údajov na účel vytvorenia finančnej analýzy.</label>
+                <label class="checkline"><input type="checkbox" name="voiceConsent" data-store="voiceConsent" /> Súhlasím s možným spracovaním hlasových odpovedí, ak si zvolím hlasový režim.</label>
+                <button class="primary full" type="button" id="registerBtn">Vytvoriť účet a pokračovať</button>
+              </div>
+
+              <div class="auth-panel hidden" id="loginPanel">
+                <div class="grid two">
+                  <label>E-mail alebo telefón<input id="loginIdentifier" type="text" autocomplete="username" /></label>
+                  <label>Heslo<input id="loginPassword" type="password" autocomplete="current-password" /></label>
+                </div>
+                <button class="primary full" type="button" id="loginBtn">Prihlásiť sa</button>
+              </div>
+
+              <div class="divider"></div>
+              <div class="grid two">
+                <label>Máte finančného poradcu, s ktorým prechádzate každú zmluvu?
+                  <select name="hasAdvisor" data-store="hasAdvisor">
+                    <option value="">Vyberte</option>
+                    <option value="yes">Áno</option>
+                    <option value="no">Nie</option>
+                    <option value="sometimes">Len niektoré zmluvy</option>
+                  </select>
+                </label>
+                <label>Máte vytvorený jasný plán do budúcna?
+                  <select name="hasPlan" data-store="hasPlan">
+                    <option value="">Vyberte</option>
+                    <option value="yes">Áno</option>
+                    <option value="no">Nie</option>
+                    <option value="partial">Čiastočne</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-step" data-step="1">
+              <div class="step-heading">
+                <span class="step-kicker">Krok 2</span>
+                <h2>Vyberte spôsob pokračovania</h2>
+                <p>Môžete vyplniť kapitoly manuálne alebo odpovedať hlasom. Hlasový režim odpovede priebežne prepíše a uloží.</p>
+              </div>
+              <div class="choice-grid">
+                <button type="button" class="choice-card active" data-mode="manual">
+                  <strong>Manuálne vyplnenie</strong>
+                  <span>Presné polia, vhodné keď máte čísla pred sebou.</span>
+                </button>
+                <button type="button" class="choice-card" data-mode="voice">
+                  <strong>Hlasový rozhovor</strong>
+                  <span>Seneca AI sa vás bude pýtať ako poradca.</span>
+                </button>
+              </div>
+              <div id="voiceBox" class="voice-box hidden">
+                <div class="voice-status">
+                  <span id="voiceQuestion">Pripravené na hlasový rozhovor.</span>
+                  <div id="voicePulse" class="voice-pulse"></div>
+                </div>
+                <div class="voice-controls">
+                  <button class="primary" type="button" id="startVoiceBtn">Spustiť otázky</button>
+                  <button class="secondary" type="button" id="recordAnswerBtn" disabled>Nahrať odpoveď</button>
+                  <button class="ghost" type="button" id="skipVoiceBtn" disabled>Preskočiť</button>
+                </div>
+                <textarea id="voiceTranscript" placeholder="Tu sa bude zobrazovať zachytená odpoveď. Môžete ju upraviť pred uložením."></textarea>
+                <button class="secondary" type="button" id="saveVoiceAnswerBtn" disabled>Uložiť odpoveď a pokračovať</button>
+                <div class="voice-log" id="voiceLog"></div>
+              </div>
+            </div>
+
+            <div class="form-step" data-step="2" data-manual-only="true">
+              <div class="step-heading">
+                <span class="step-kicker">Krok 3</span>
+                <h2>Rodina, príjem a cashflow</h2>
+                <p>Tu určujeme stabilitu domácnosti, rezervu a reálny mesačný priestor na ochranu a budovanie majetku.</p>
+              </div>
+              <div class="grid three">
+                <label>Rodinný stav<select name="maritalStatus" data-store="maritalStatus"><option value="">Vyberte</option><option>Slobodný/á</option><option>Ženatý/vydatá</option><option>Registrované partnerstvo</option><option>Rozvedený/á</option><option>Vdovec/vdova</option></select></label>
+                <label>Počet detí<input name="children" data-store="children" type="number" min="0" value="0" /></label>
+                <label>Vek detí<input name="childrenAges" data-store="childrenAges" type="text" placeholder="napr. 4, 8, 12" /></label>
+                <label>Typ príjmu<select name="incomeType" data-store="incomeType"><option value="">Vyberte</option><option>Zamestnanec</option><option>SZČO</option><option>Podnikateľ</option><option>Konateľ</option><option>Freelancer</option><option>Pasívne príjmy</option><option>Iné</option></select></label>
+                <label>Čistý mesačný príjem (€)<input name="monthlyIncome" data-store="monthlyIncome" type="number" min="0" /></label>
+                <label>Príjem partnera/partnerky (€)<input name="partnerIncome" data-store="partnerIncome" type="number" min="0" /></label>
+                <label>Fixné výdavky (€)<input name="fixedExpenses" data-store="fixedExpenses" type="number" min="0" /></label>
+                <label>Variabilné výdavky (€)<input name="variableExpenses" data-store="variableExpenses" type="number" min="0" /></label>
+                <label>Finančná rezerva (€)<input name="reserve" data-store="reserve" type="number" min="0" /></label>
+              </div>
+              <label>Koľko chcete mesačne investovať do ochrany a budovania majetku? (€)<input name="planningBudget" data-store="planningBudget" type="number" min="0" /></label>
+            </div>
+
+            <div class="form-step" data-step="3" data-manual-only="true">
+              <div class="step-heading">
+                <span class="step-kicker">Krok 4</span>
+                <h2>Majetok</h2>
+                <p>Majetok hodnotíme samostatne od úverov. Cieľom je odhaliť podpoistenie, koncentráciu rizika a príležitosti na budovanie kapitálu.</p>
+              </div>
+              <div class="grid two">
+                <label>Bývanie<select name="housing" data-store="housing"><option value="">Vyberte</option><option>Vlastný byt/dom</option><option>Prenájom</option><option>U rodičov</option><option>Investičná nehnuteľnosť</option></select></label>
+                <label>Odhad hodnoty bývania (€)<input name="propertyValue" data-store="propertyValue" type="number" min="0" /></label>
+                <label>Hodnota domácnosti / vybavenia (€)<input name="householdValue" data-store="householdValue" type="number" min="0" /></label>
+                <label>Investičné nehnuteľnosti (€)<input name="investmentPropertyValue" data-store="investmentPropertyValue" type="number" min="0" /></label>
+                <label>Vlastníte auto?<select name="hasCar" data-store="hasCar"><option value="">Vyberte</option><option value="yes">Áno</option><option value="no">Nie</option></select></label>
+                <label>Hodnota auta (€)<input name="carValue" data-store="carValue" type="number" min="0" /></label>
+                <label>Značka, model, rok auta<input name="carDetails" data-store="carDetails" type="text" /></label>
+                <label>Podnikateľský majetok (€)<input name="businessAssets" data-store="businessAssets" type="number" min="0" /></label>
+              </div>
+            </div>
+
+            <div class="form-step" data-step="4" data-manual-only="true">
+              <div class="step-heading">
+                <span class="step-kicker">Krok 5</span>
+                <h2>Riziká</h2>
+                <p>Riziká určujú, čo treba riešiť ako prvé. Produkt je až následný nástroj.</p>
+              </div>
+              <div class="grid two">
+                <label>Zdravotný stav<textarea name="health" data-store="health" placeholder="Lieky, diagnózy, operácie, PN, chrbtica, tlak, psychika..."></textarea></label>
+                <label>Rizikové športy / aktivity<textarea name="sports" data-store="sports" placeholder="Lyžovanie, motorka, horolezectvo, potápanie..."></textarea></label>
+                <label>Rizikovosť povolania<select name="jobRisk" data-store="jobRisk"><option value="">Vyberte</option><option>Nízka – kancelária</option><option>Stredná – cestovanie / vodič / terén</option><option>Vysoká – manuálna práca / nebezpečná činnosť</option></select></label>
+                <label>Fajčenie<select name="smoking" data-store="smoking"><option value="">Vyberte</option><option>Nefajčiar</option><option>Fajčiar</option><option>Bývalý fajčiar</option></select></label>
+                <label>Rizikové finančné správanie<textarea name="riskBehavior" data-store="riskBehavior" placeholder="Kreditky, gambling, trading bez plánu, krypto, spotrebné dlhy..."></textarea></label>
+                <label>Čoho sa najviac obávate?<textarea name="mainConcern" data-store="mainConcern"></textarea></label>
+              </div>
+            </div>
+
+            <div class="form-step" data-step="5" data-manual-only="true">
+              <div class="step-heading">
+                <span class="step-kicker">Krok 6</span>
+                <h2>Zmluvy a produkty</h2>
+                <p>Tu nejde o predaj produktov. Cieľom je zistiť, či existujúce riešenia objektívne pokrývajú vaše potreby.</p>
+              </div>
+              <div class="accordion">
+                <details open>
+                  <summary>Životné poistenie</summary>
+                  <div class="grid two">
+                    <label>Máte životné poistenie?<select name="lifeInsurance" data-store="lifeInsurance"><option value="">Vyberte</option><option>Áno</option><option>Nie</option><option>Neviem</option></select></label>
+                    <label>Koľko mesačne platíte? (€)<input name="lifePremium" data-store="lifePremium" type="number" min="0" /></label>
+                    <label>Čo je pre vás najdôležitejšie?<select name="lifePriority" data-store="lifePriority"><option value="">Vyberte</option><option>Ochrana príjmu</option><option>Hypotéka</option><option>Rodina pri smrti</option><option>Kritické choroby</option><option>Čo najnižšia cena</option><option>Neviem</option></select></label>
+                    <label>Máte investičné / kapitálové životné poistenie?<select name="investmentLife" data-store="investmentLife"><option value="">Vyberte</option><option>Áno</option><option>Nie</option><option>Neviem</option></select></label>
+                  </div>
+                </details>
+                <details>
+                  <summary>Poistenie majetku</summary>
+                  <div class="grid two">
+                    <label>Máte poistenie nehnuteľnosti?<select name="propertyInsurance" data-store="propertyInsurance"><option value="">Vyberte</option><option>Áno</option><option>Nie</option><option>Neviem</option></select></label>
+                    <label>Poistná suma nehnuteľnosti (€)<input name="propertyInsuranceSum" data-store="propertyInsuranceSum" type="number" min="0" /></label>
+                    <label>Máte poistenie domácnosti?<select name="homeInsurance" data-store="homeInsurance"><option value="">Vyberte</option><option>Áno</option><option>Nie</option><option>Neviem</option></select></label>
+                    <label>Poistná suma domácnosti (€)<input name="homeInsuranceSum" data-store="homeInsuranceSum" type="number" min="0" /></label>
+                    <label>Máte poistenie auta?<select name="carInsurance" data-store="carInsurance"><option value="">Vyberte</option><option>PZP</option><option>PZP + havarijné</option><option>Nie</option><option>Neviem</option></select></label>
+                    <label>Ročne vám niekto prehodnocuje zmluvy?<select name="annualReview" data-store="annualReview"><option value="">Vyberte</option><option>Áno</option><option>Nie</option><option>Nie vždy</option></select></label>
+                  </div>
+                </details>
+                <details>
+                  <summary>Sporenie na dôchodok a investície</summary>
+                  <div class="grid two">
+                    <label>Ste v 2. pilieri?<select name="pillar2" data-store="pillar2"><option value="">Vyberte</option><option>Áno</option><option>Nie</option><option>Neviem</option></select></label>
+                    <label>Fond v 2. pilieri<input name="pillar2Fund" data-store="pillar2Fund" placeholder="napr. indexový, garantovaný, 50/50" /></label>
+                    <label>Ste v 3. pilieri?<select name="pillar3" data-store="pillar3"><option value="">Vyberte</option><option>Áno</option><option>Nie</option><option>Neviem</option></select></label>
+                    <label>Príspevok do 3. piliera (€)<input name="pillar3Contribution" data-store="pillar3Contribution" type="number" min="0" /></label>
+                    <label>Investujete ako 4. pilier?<select name="investing" data-store="investing"><option value="">Vyberte</option><option>Áno</option><option>Nie</option><option>Chcem začať</option></select></label>
+                    <label>Koľko investujete mesačne? (€)<input name="monthlyInvestment" data-store="monthlyInvestment" type="number" min="0" /></label>
+                  </div>
+                </details>
+                <details>
+                  <summary>Hypotéky, úvery a lízingy</summary>
+                  <div class="grid two">
+                    <label>Máte hypotéku?<select name="hasMortgage" data-store="hasMortgage"><option value="">Vyberte</option><option>Áno</option><option>Nie</option><option>Plánujem</option></select></label>
+                    <label>Zostatok hypotéky (€)<input name="mortgageBalance" data-store="mortgageBalance" type="number" min="0" /></label>
+                    <label>Mesačná splátka hypotéky (€)<input name="mortgagePayment" data-store="mortgagePayment" type="number" min="0" /></label>
+                    <label>Zostatková doba splácania (roky)<input name="mortgageYears" data-store="mortgageYears" type="number" min="0" /></label>
+                    <label>Kedy končí fixácia?<input name="fixationEnd" data-store="fixationEnd" type="date" /></label>
+                    <label>Úrok na hypotéke (%)<input name="mortgageRate" data-store="mortgageRate" type="number" min="0" step="0.01" /></label>
+                    <label>Spotrebné úvery / leasing (€)<input name="otherDebts" data-store="otherDebts" type="number" min="0" /></label>
+                    <label>Splátky ostatných úverov (€)<input name="otherDebtPayments" data-store="otherDebtPayments" type="number" min="0" /></label>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <div class="form-step" data-step="6" data-manual-only="true">
+              <div class="step-heading">
+                <span class="step-kicker">Krok 7</span>
+                <h2>Ciele a plány do budúcna</h2>
+                <p>Finančný plán má slúžiť vašim cieľom. Preto najprv určujeme budúcnosť, až potom nástroje.</p>
+              </div>
+              <div class="grid two">
+                <label>Kedy chcete vlastné bývanie?<input name="homeGoal" data-store="homeGoal" placeholder="napr. už mám / 3 roky / 10 rokov" /></label>
+                <label>Kedy chcete ísť na dôchodok?<input name="retirementAge" data-store="retirementAge" type="number" min="40" max="80" /></label>
+                <label>Kedy chcete poberať rentu?<input name="rentAge" data-store="rentAge" type="number" min="30" max="80" /></label>
+                <label>Akú mesačnú rentu chcete? (€)<input name="desiredRent" data-store="desiredRent" type="number" min="0" /></label>
+                <label>Chcete skôr splatiť hypotéku?<select name="earlyMortgagePayoff" data-store="earlyMortgagePayoff"><option value="">Vyberte</option><option>Áno</option><option>Nie</option><option>Neviem</option></select></label>
+                <label>Cieľ pre deti (€)<input name="childrenGoal" data-store="childrenGoal" type="number" min="0" /></label>
+                <label>Rizikový profil<select name="riskProfile" data-store="riskProfile"><option value="">Vyberte</option><option>Konzervatívny</option><option>Vyvážený</option><option>Dynamický</option><option>Agresívny</option><option>Neviem</option></select></label>
+                <label>Aký pokles trhu by ste zvládli?<select name="dropTolerance" data-store="dropTolerance"><option value="">Vyberte</option><option>Do 5 %</option><option>10–15 %</option><option>20–30 %</option><option>40 % a viac</option><option>Neviem</option></select></label>
+                <label>Chceli by ste investičnú nehnuteľnosť?<select name="secondPropertyGoal" data-store="secondPropertyGoal"><option value="">Vyberte</option><option>Áno</option><option>Nie</option><option>Možno</option></select></label>
+                <label>Poznámky k cieľom<textarea name="goalsNotes" data-store="goalsNotes"></textarea></label>
+              </div>
+            </div>
+
+            <div class="form-step" data-step="7">
+              <div class="step-heading">
+                <span class="step-kicker">Krok 8</span>
+                <h2>Dokumenty</h2>
+                <p>Sem prosím nahrajte akékoľvek ďalšie dokumenty, ktoré by mi dali viac informácií o Vás a tak zlepšili môj výstup.</p>
+              </div>
+              <div class="upload-area" id="uploadArea">
+                <input id="documentsInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" />
+                <div>
+                  <strong>Nahrať zmluvy a dokumenty</strong>
+                  <span>Životné poistenie, hypotéka, PZP, KASKO, majetok, investície, II. / III. pilier...</span>
+                </div>
+              </div>
+              <ul class="file-list" id="fileList"></ul>
+              <p class="hint">V GitHub Pages verzii sa ukladajú len názvy a metadáta dokumentov. Produkčné ukladanie PDF rieši backend v priloženom priečinku <strong>backend</strong>.</p>
+            </div>
+
+            <div class="form-step" data-step="8">
+              <div class="step-heading">
+                <span class="step-kicker">Výsledok</span>
+                <h2>Seneca AI finančný plán</h2>
+                <p>Výstup vychádza z objektívnych potrieb klienta. Produkt je až posledný krok.</p>
+              </div>
+              <div class="result-actions">
+                <button type="button" class="primary" id="generateReportBtn">Vytvoriť finančný plán</button>
+                <button type="button" class="secondary" id="printReportBtn" disabled>Stiahnuť / uložiť PDF</button>
+                <button type="button" class="secondary" id="exportJsonBtn" disabled>Export JSON</button>
+                <button type="button" class="ghost" id="submitBackendBtn" disabled>Odoslať do CRM / backendu</button>
+              </div>
+              <div id="reportMount" class="report-mount"></div>
+            </div>
+
+            <div class="nav-row">
+              <button type="button" class="secondary" id="prevBtn">Späť</button>
+              <button type="button" class="primary" id="nextBtn">Pokračovať</button>
+            </div>
+          </form>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <template id="stepItemTemplate"><li><button type="button"></button></li></template>
+  <script src="script.js"></script>
+</body>
+</html>
